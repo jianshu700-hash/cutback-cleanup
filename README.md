@@ -2,7 +2,7 @@
 
 剪辑工程空间检查工具，适用于 macOS。可视化页面可独立使用；完整隔离与恢复流程需要 Python 3.9 或更新版本。
 
-[打开可视化工具](https://jianshu700-hash.github.io/cutback-cleanup/assets/Cutback.html)
+下载并解压后，双击 `assets/Cutback.html` 打开离线工具。
 
 [下载 Skill 和工具](https://github.com/jianshu700-hash/cutback-cleanup/archive/refs/heads/main.zip)
 
