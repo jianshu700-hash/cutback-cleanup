@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cutback 剪辑清理"
+  short_description: "本地盘点剪辑工程占用，保留制作方法，按清单隔离并还原缓存和渲染帧"
+  default_prompt: "请用 $cutback-cleanup 只读检查我指定的剪辑工程，找出最占空间的文件，给我可视化报告，暂时不要移动文件。"

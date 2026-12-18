@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'">
+<title>Cutback · 剪辑工程空间检查</title>
+<style>
+*{box-sizing:border-box}body{--ink:#19211f;--paper:#f4f5f0;--line:#dde1d8;--sub:#58645f;--green:#d0fa68;--accent:#456530;margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{cursor:default;opacity:.47}button:focus-visible,input:focus-visible{outline:3px solid #4485ef;outline-offset:2px}
+h1,h2,h3,p{margin:0}header,.row,.between,nav,.brand,.actions,.metric,.file,.tag{display:flex;align-items:center} .between,header,.file{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--line)}main,header,footer{max-width:1180px;width:91%;margin:0 auto}
+.brand{gap:11px;font:750 27px/1 Arial;letter-spacing:-1px}.brand span{display:flex;background:#19211f;width:38px;height:38px;border-radius:10px;align-items:center;justify-content:center}.brand em{font:500 13px/1.2 system-ui;letter-spacing:.4px;color:var(--sub);padding:2px 0 2px 16px;margin-left:6px;border-left:1px solid #c7cdc5}
+.muted,small,footer{color:var(--sub)}.tag{font-size:12px;gap:7px}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#51975e}
+.actions{gap:9px;flex-wrap:wrap}.btn{padding:10px 16px;min-height:42px;display:inline-flex;gap:8px;justify-content:center;align-items:center;border-radius:9px;border:1px solid #ced5cb;background:#fff;font-size:14px;font-weight:600;white-space:nowrap}.btn:hover:not(:disabled){filter:brightness(.96)}.dark{background:var(--ink);color:white;border-color:var(--ink)}.lime{background:var(--green);border-color:var(--green);color:var(--ink)}.link{font-weight:600;font-size:13px;color:#456530}.link:hover{text-decoration:underline}
+.top{padding:30px 0 24px;gap:18px;flex-wrap:wrap}.title{gap:13px;flex-wrap:wrap}h1{font-size:29px;letter-spacing:-.65px;line-height:1.3;overflow-wrap:anywhere}.badge{font-size:12px;font-weight:600;letter-spacing:.3px;color:#4a5b33;background:#e3ebd3;padding:4px 10px;border-radius:6px}.sub{font-size:13px;margin-top:8px;color:var(--sub)}
+.box{border:1px solid var(--line);background:white;border-radius:18px;overflow:hidden}.overview{display:grid;grid-template-columns:1.9fr 1fr;gap:18px}
+.summary,.selection{padding:26px 29px}.summary h2,.selection h2{font-size:15px;font-weight:550}.n{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:550;font-variant-numeric:tabular-nums;letter-spacing:-.012em;line-height:1.16}.big{font-size:54px;margin:6px 0 2px}.big small{font-size:20px;font-weight:500;letter-spacing:-.2px;margin-left:7px;color:inherit}.hist{display:flex;height:26px;margin:23px 0 20px;border-radius:5px;overflow:hidden;background:#edf0ea}.slice{background:var(--tone);height:100%;box-shadow:inset -2px 0 white;transition:opacity .18s}.hist:hover .slice:not(:hover){opacity:.6}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 22px}.metric{gap:7px;text-align:left;flex-wrap:wrap;line-height:1.4;border-radius:4px}.metric:hover .lab{text-decoration:underline}.dot{display:inline-block;flex:0 0 9px;width:9px;height:9px;border-radius:3px;background:var(--tone)}.lab{font-size:13px;color:var(--sub)}.amount{font-weight:650;margin-left:auto;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.selection{background:var(--ink);border:1px solid var(--ink);color:white;display:flex;flex-direction:column;justify-content:space-between;position:relative}.selection .big{color:var(--green)}.selection p{color:#cfdbd1;font-size:13px}.selection .btn{width:100%;margin-top:20px}.step{font:12px Menlo,monospace;color:#b5c4b9;letter-spacing:1px}.selection .between{gap:12px}.panel{margin-top:18px}.toolbar{flex-wrap:wrap;gap:12px;padding:18px 24px}.toolbar h2{font-size:18px}.search{border-radius:8px;padding:8px 10px;border:1px solid var(--line);font-size:13px;width:195px}.tabs{display:flex;gap:19px;overflow:auto;padding:0 24px;border-bottom:1px solid var(--line);scrollbar-width:thin}.tabs button{font-size:13px;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap;padding:0 0 12px}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:#243532}.tabs button:hover{color:var(--ink)}
+.file{display:grid;grid-template-columns:20px minmax(140px,1fr) 124px 106px 101px;gap:14px;padding:14px 24px;border-bottom:1px solid #eceee9;font-size:13px}.file.head{background:#fafbf8;font-size:12px;color:var(--sub);padding-block:10px}.file.sel{background:#f6faee}.file:last-child{border:0}.file input{margin:0;width:16px;height:16px;accent-color:#2b4533;cursor:pointer}.file .name{overflow-wrap:anywhere;font-family:Menlo,monospace;font-size:12px;white-space:pre-wrap;unicode-bidi:plaintext}.file .status{text-align:right}.file .ok{color:#3e7132}.file .size{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.kind{gap:8px}.lock{color:#85928a}.empty{text-align:center;padding:30px 12px}
+#pager{padding:14px 24px;color:var(--sub);border-top:1px solid var(--line)}#pager .btn{padding:5px 10px;min-height:32px;font-size:12px}
+footer{font-size:12px;padding:21px 0 35px;display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap}dialog{margin:auto;width:min(580px,94vw);border:1px solid var(--line);color:var(--ink);border-radius:19px;padding:27px;box-shadow:0 25px 90px #0002}dialog::backdrop{background:#111d1baa;backdrop-filter:blur(3px)}dialog p,dialog li{margin-top:12px;line-height:1.8}dialog .actions{margin-top:20px;justify-content:flex-end}dialog ul{padding-left:22px;max-height:35vh;overflow:auto;word-break:break-all}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 15px;background:#eef1ec;border-radius:9px;font-size:12px}#notice{font-size:13px;color:#98402b;padding:0 0 16px}#notice:empty{display:none}svg{vertical-align:middle}
+@media(max-width:980px){.overview{grid-template-columns:1fr 0.7fr}.legend{grid-template-columns:1fr 1fr}.summary,.selection{padding:21px}.file{grid-template-columns:18px minmax(110px,1fr) 98px 87px 91px;gap:8px;padding-inline:18px}}
+@media(max-width:760px){.overview{grid-template-columns:1fr;gap:13px}.top{padding:20px 0 17px}.big{font-size:44px}.brand em{display:none}.toolbar{padding:16px;gap:11px}.tabs{padding:0 16px}.btn{font-size:13px;padding:9px 11px}.legend{gap:11px 15px}.amount,.lab{font-size:12px}header{padding:14px 0}.file{grid-template-columns:17px minmax(88px,1fr) 77px;gap:4px 10px;padding:12px 15px}.file .kind{grid-area:2/2;color:var(--sub);font-size:11px}.file .status{grid-area:2/3;font-size:11px}.file .size{grid-area:1/3;font-size:12px}.file.head .status,.file.head .kind{display:none}.file .name{font-size:11px}.selection .btn{margin-top:14px}.selection .sub{margin-top:5px}.search{width:135px}h1{font-size:24px}.sub{font-size:12px}.panel{margin-top:13px}.tag{font-size:11px}.brand{font-size:24px}.metric{gap:5px}.summary,.selection{padding:17px}footer{gap:6px}.toolbar .actions{width:100%;justify-content:space-between}}
+.ranks{max-height:48vh;overflow:auto;padding:6px 6px 0 0}.rank{display:block;width:100%;padding:13px 3px 5px;text-align:left}.rank:hover{background:#f5f8f1}.rank b{overflow-wrap:anywhere}.rank .size{flex-shrink:0;padding-left:18px;font-variant-numeric:tabular-nums}.gauge{height:7px;background:#789865;margin-top:6px;border-radius:3px}#filterDir{padding:4px 8px;border-radius:5px;background:#edf2e7;font-size:12px;max-width:200px;overflow-wrap:anywhere}.tdir{gap:14px;flex-wrap:wrap}.tdir .link{font-size:12px} [hidden]{display:none!important}
+</style>
+<header><div class="brand"><span><svg aria-hidden="true" viewBox="0 0 32 32" width="29"><path fill="#d0fa68" d="M3 6h11L8 16l6 10H3L0 16zm15 0h11l-6 10 6 10H18l-6-10z"/></svg></span>Cutback<em>剪辑工程空间检查</em></div><div class="actions"><span class="tag">本地处理 · 只读</span><button class="btn" id="help">使用说明</button></div></header>
+<main>
+<section class="between top"><div><div class="row title"><h1 id="headline">剪辑工程</h1><span class="badge" id="mode"></span></div><p id="note" class="sub"></p></div><div class="actions"><button id="demo" class="link">查看示例</button><button class="btn" id="import">导入扫描报告</button><button class="btn dark" id="choose"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10H2zM2 10h20"/></svg>选择工程文件夹</button></div></section>
+<input type="file" accept=".json,application/json" id="upload" hidden><input type="file" webkitdirectory multiple id="folder" hidden>
+<div id="notice" role="alert"></div>
+<div class="overview">
+<section class="box summary"><div class="between"><h2>工程文件总大小</h2><button id="all" class="link">全部分类 ↗</button></div><div id="total" class="big n"></div><div class="hist" id="bar"></div><div id="legend" class="legend"></div></section>
+<section class="box selection"><div><div class="between"><h2 id="selTitle">已选待复核</h2><span class="step" id="count"></span></div><div class="n big" id="selected" aria-live="polite"></div><p id="candidate"></p></div><div><p class="sub" id="explain"></p><button id="review" class="btn lime">核对清单 →</button></div></section>
+</div>
+<section class="box panel"><div class="between toolbar"><div class="row tdir"><h2>文件明细</h2><button class="link" id="rank">按目录排名 ↗</button><button id="filterDir" title="清除目录筛选" hidden></button></div><div class="actions"><input type="search" class="search" id="search" placeholder="按文件名或路径查找" aria-label="按文件名或路径查找"><button class="link" id="clear">清空选择</button></div></div>
+<nav class="tabs" id="tabs" aria-label="分类"></nav>
+<div class="file head"><input type="checkbox" id="pick" aria-label="选择当前页可选项"><span>相对路径</span><span class="kind">类别</span><button class="size" id="sort">大小 ↓</button><span class="status">处理方式</span></div>
+<div id="list"></div><div id="pager" class="between"><span id="pages"></span><div class="actions"><button class="btn" id="prev">上一页</button><button class="btn" id="next">下一页</button></div></div></section>
+</main>
+<footer><span>1 GB = 10⁹ 字节。按逻辑大小合计，实际可释放空间取决于文件系统。</span><span>Cutback &nbsp;/&nbsp; 01 &nbsp;·&nbsp; 离线版</span></footer>
+<dialog id="modal"><h2 id="dt"></h2><div id="body"></div><div class="actions"><button class="btn" id="close">关闭</button><button class="btn dark" id="save">导出清单</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), elem=(t,c='',text='')=>{let el=document.createElement(t);el.className=c;el.textContent=text;return el};
+const kinds={render:['渲染帧','#b6df53'],cache:['缓存','#73974a'],media:['媒体素材','#7696ef'],deliverable:['交付物','#f89d67'],protected:['保留项','#bab3de'],other:['待辨认','#97aaa4'],git:['Git 对象','#40504f'],held:['已隔离','#c7b79a']};
+const sizes=n=>{let i=0;while(n>=1000&&i<5){n/=1000;i++}return [(i?n.toFixed(2):String(n)),['B','KB','MB','GB','TB','PB'][i]]},fmt=n=>sizes(n).join(' ');
+function metric(id,n){const a=sizes(n);$(id).replaceChildren(document.createTextNode(a[0]),elem('small','',a[1]))}
+function sum(rows){return rows.reduce((s,f)=>s+f.bytes,0)}
+function icon(el,k){el.style.setProperty('--tone',kinds[k][1]);return el}
+const lock=()=>{let s=elem('span','lock');s.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>';s.setAttribute('aria-label','不可选');return s};
+const sample=[['render-frames/shot-07-beam_0001.exr',1.24,'render',1],['render-frames/shot-07-beam_0002.exr',1.16,'render',1],['.render-cache/light-pass.tmp',5.94,'cache',1],['cache/audio-preview.cfa',1.02,'cache',1],['机位/主机位.mov',9.55,'media'],['镜头/航拍.mp4',3.14,'media'],['交付/正片.mp4',2.36,'deliverable'],['交付/横版封面.png',.012,'deliverable'],['共享/音效库.wav',.92,'protected'],['工作流/SKILL.md',.00002,'protected'],['脚本/render.js',.00012,'protected'],['旧版/工程.dat',.00001,'other']];
+let folderFilter=null,data,mode,cat,chosen,shown,page,order=1,vis,stats,possible,allRows;
+function demo(){load({files:sample.map(([path,n,kind,e])=>({path,bytes:Math.round(n*1e9),kind,eligible:!!e})),gitBytes:2.75,heldBytes:0,skipped:0},'demo','光的旅程',true)}
+function load(d,m,name,example=false){
+ if(example)d.gitBytes*=1e9;
+ resetDir();data=d;mode=m;cat='all';page=0;chosen=new Set();order=1;$('search').value='';$('notice').textContent='';
+ $('headline').textContent=name;$('mode').textContent=({demo:'模拟工程',scan:'本机报告',folder:'文件夹预览'})[m];$('demo').hidden=example;
+ possible=d.files.filter(f=>f.eligible);if(example)for(let f of possible)chosen.add(f);
+ allRows=d.files.slice();for(const [key,b,path] of [['git',d.gitBytes,'.git/objects（合计）'],['held',d.heldBytes,'.cutback-hold（合计）']])if(b)allRows.push({path,bytes:b,kind:key,eligible:false});
+ stats=Object.keys(kinds).map(k=>[k,sum(allRows.filter(f=>f.kind===k))]).filter(([k,n])=>n>0||allRows.some(f=>f.kind===k));
+ let total=sum(allRows);metric('total',total);
+ $('note').textContent=d.files.length.toLocaleString('zh-CN')+' 个文件 · 跳过 '+d.skipped+' 项 · '+(example?'虚构文件与大小，供交互演示':m==='scan'?'Git 和隔离区单独汇总，保持锁定':'仅读取浏览器提供的文件名和大小，隐藏项可能不完整');
+ $('explain').textContent=example?'试着勾选文件。示例不会改动硬盘。':m==='scan'?'导出后由 Skill 再次核验。隔离可恢复，仍占磁盘。':'文件夹预览只做统计。使用 Skill 扫描后可选文件。';
+ $('review').textContent=({demo:'预览模拟清单 →',scan:'核对并导出清单 →',folder:'如何生成可选清单 →'})[m];$('clear').hidden=m==='folder';$('selTitle').textContent=m==='folder'?'缓存与渲染帧合计':'已选待复核';
+ $('legend').replaceChildren();$('bar').replaceChildren();
+ for(let [k,n] of stats){
+ const [label]=kinds[k],btn=icon(elem('button','metric'),k);btn.append(elem('i','dot'),elem('span','lab',label),elem('span','amount',fmt(n)));btn.onclick=()=>filter(k);$('legend').append(btn);
+ if(n){let s=icon(elem('button','slice'),k);s.style.width=(100*n/total)+'%';s.title=label+' · '+fmt(n);s.setAttribute('aria-label',s.title);s.onclick=btn.onclick;$('bar').append(s)}
+ }
+ $('tabs').replaceChildren();for(let [k,text] of [['all','全部'],...(m==='folder'?[]:[['select','可勾选']]),...stats.map(([k])=>[k,kinds[k][0]])]){let b=elem('button','',text);b.dataset.k=k;b.onclick=()=>filter(k);$('tabs').append(b)}
+ filter('all');
+}
+function filter(k){cat=k;page=0;render()}
+function update(){
+ let p=vis.filter(f=>f.eligible),q=p.filter(f=>chosen.has(f));$('pick').checked=!!p.length&&q.length===p.length;$('pick').disabled=!p.length;$('pick').indeterminate=!!q.length&&q.length!==p.length;
+ const pre=mode==='folder';
+ metric('selected',pre?sum(allRows.filter(f=>['render','cache'].includes(f.kind))):sum([...chosen]));
+ $('count').textContent=pre?'只读':chosen.size+' / '+possible.length+' 项';
+ $('candidate').textContent=pre?'该分类仅作参考，文件可能需要保留。':'可勾选 '+possible.length+' 项，合计 '+fmt(sum(possible));
+ $('review').disabled=!pre&&!chosen.size;$('clear').disabled=!chosen.size
+}
+function render(){
+ for(let b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===cat);
+ const q=$('search').value.trim().toLowerCase();shown=allRows.filter(f=>(folderFilter===null||parentDir(f)===folderFilter)&&(cat==='all'||(cat==='select'?f.eligible:f.kind===cat))&&(!q||f.path.toLowerCase().includes(q))).sort((a,b)=>order*(b.bytes-a.bytes));
+ vis=shown.slice(page*30,page*30+30);$('sort').textContent='大小 '+(order===1?'↓':'↑');$('list').replaceChildren();
+ for(const f of vis){
+ let row=elem('div','file'+(chosen.has(f)?' sel':'')),input=lock();
+ if(f.eligible){input=elem('input');input.type='checkbox';input.checked=chosen.has(f);input.setAttribute('aria-label',f.path);input.onchange=()=>{if(input.checked)chosen.add(f);else chosen.delete(f);row.classList.toggle('sel',input.checked);update()}}
+ let c=icon(elem('span','kind row'),f.kind);c.append(elem('i','dot'),document.createTextNode(kinds[f.kind][0]));
+ row.append(input,elem('span','name',f.path),c,elem('span','size',fmt(f.bytes)),elem('span','status '+(f.eligible?'ok':'muted'),f.eligible?'可勾选':mode==='folder'?'仅预览':f.kind==='git'?'仅统计':'保留'));$('list').append(row)
+ }
+ if(!vis.length)$('list').append(elem('p','empty muted','此范围没有文件'));
+ $('pages').textContent=shown.length+' 项 · 第 '+(page+1)+' / '+Math.max(1,Math.ceil(shown.length/30))+' 页';$('prev').disabled=!page;$('next').disabled=(page+1)*30>=shown.length;update()
+}
+function modal(title,nodes,save=false){$('dt').textContent=title;$('body').replaceChildren(...nodes);$('save').hidden=!save;$('save').style.display=save?'inline-flex':'none';$('modal').showModal()}
+const para=t=>elem('p','',t);
+function help(){modal('怎样检查自己的工程？',[para('① 选择单个工程文件夹即可离线预览。浏览器可能提示“上传”，页面只在本机统计名称和大小。想比较多个工程，可以选择它们的上级目录，点“按目录排名”。'),para('② 要勾选文件，使用配套 Skill。也可以在 cutback-cleanup 目录运行以下命令，把报告保存在工程外。'),elem('pre','', 'python3 scripts/cutback.py scan "/你的工程路径" > "$HOME/cutback-scan-$(date +%s).json"'),para('③ 点“导入扫描报告”，核对路径并勾选可重建文件。导出清单交给 Skill，明确确认后才会移入工程内隔离区。可按批次还原。'),para('本页不修改工程，不上传数据。报告与清单含相对路径，请勿直接公开。受保护的文件、Git 对象和交付物不可勾选。')])}
+function preview(){
+ if(mode==='folder')return help();let rows=[...chosen],u=elem('ul');for(let f of rows.slice(0,100))u.append(elem('li','',f.path+' · '+fmt(f.bytes)));
+ if(rows.length>100)u.append(elem('li','','另有 '+(rows.length-100)+' 项，请返回明细复核。'));
+ modal(mode==='demo'?'模拟清单 · 未执行':'核对隔离清单',[para('共 '+rows.length+' 项，合计 '+fmt(sum(rows))+'。'),u,para(mode==='demo'?'这是虚构示例。选择真实工程或导入报告即可开始。':'仅导出相对路径与扫描指纹。此操作不会移动文件，请将清单保存在工程外。')],mode==='scan')
+}
+$('save').onclick=()=>{if(mode!=='scan'||!chosen.size)return;let a=elem('a'),obj={version:1,fingerprint:data.fingerprint,paths:[...chosen].map(f=>f.path)};a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download='cutback-selection.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);$('modal').close()};
+$('review').onclick=preview;$('help').onclick=help;$('close').onclick=()=>$('modal').close();$('import').onclick=()=>$('upload').click();$('choose').onclick=()=>$('folder').click();$('demo').onclick=demo;$('all').onclick=()=>{resetDir();$('search').value='';filter('all')};
+$('search').oninput=()=>filter(cat);$('sort').onclick=()=>{order*=-1;filter(cat)};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('clear').onclick=()=>{chosen.clear();render()};
+$('pick').onchange=()=>{for(let f of vis)if(f.eligible){if($('pick').checked)chosen.add(f);else chosen.delete(f)}render()};
+const num=x=>Number.isSafeInteger(x)&&x>=0;
+function validate(d){
+ if(d.version!==1||typeof d.fingerprint!=='string'||!/^[0-9a-f]{64}$/.test(d.fingerprint)||![d.gitBytes,d.skipped,d.heldBytes].every(num)||!Array.isArray(d.files)||d.files.length>250000)throw Error();
+ let paths=new Set(),total=d.gitBytes+d.heldBytes;
+ for(let f of d.files){
+ if(typeof f.path!=='string'||!f.path||paths.has(f.path)||f.path.split('/').some(p=>!p||p==='.'||p==='..'||p==='.git'||p==='.cutback-hold')||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(f.path)||!num(f.bytes)||!['cache','render','media','protected','deliverable','other'].includes(f.kind)||typeof f.eligible!=='boolean'||(f.eligible&&!['cache','render'].includes(f.kind)))throw Error();
+ paths.add(f.path);total+=f.bytes
+ }if(!num(total))throw Error();return d
+}
+$('upload').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>64000000)throw Error();load(validate(JSON.parse(await f.text())),'scan','工程扫描报告')}catch{$('notice').textContent='导入失败，当前数据未切换。请使用有效的 Cutback 扫描报告，限 64 MB、25 万个文件。'}};
+function guess(path){
+ if(/(^|\/)(交付|成片|封面|final|deliverables?|exports?)(\/|$)/i.test(path))return 'deliverable';
+ if(/(^|\/)(原件|共享|originals?|shared|workflow[s]?|工作流|脚本|素材)(\/|$)/i.test(path)||/\.(?:md|py|sh|js|tsx?|json|aep|prproj|drp|psd|fcpbundle|ttf|otf)$/i.test(path))return 'protected';
+ if(/(^|\/)(\.?render-cache|render[-_]frames|渲染帧)\//i.test(path)&&/\d+\.(png|jpe?g|webp|exr)$/i.test(path))return 'render';
+ if(/(^|\/)(\.?render-cache|\.?cache|缓存)\//i.test(path))return 'cache';
+ if(/\.(mov|mp4|mkv|png|jpe?g|wav|mp3|aiff|m4a|webp|exr|heic|flac)$/i.test(path))return 'media';
+ return 'other'
+}
+$('folder').onchange=e=>{
+ let selected=e.target.files;if(!selected.length)return;
+ if(selected.length>250000){$('notice').textContent='此目录超过预览上限，请选择较小的单个工程。';e.target.value='';return}
+ const name=selected[0].webkitRelativePath.split('/')[0],d={files:[],gitBytes:0,heldBytes:0,skipped:0};
+ for(let f of selected){let path=f.webkitRelativePath.split('/').slice(1).join('/');
+ if(!path||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(path)){d.skipped++;continue}
+ if(path.startsWith('.cutback-hold/'))d.heldBytes+=f.size;
+ else if(/(^|\/)\.git\/objects\//.test(path))d.gitBytes+=f.size;
+ else if(/(^|\/)\.git(\/|$)/.test(path))d.skipped++;
+ else d.files.push({path,bytes:f.size,kind:guess(path),eligible:false})
+ }e.target.value='';load(d,'folder',name||'工程文件夹')
+};
+const parentDir=f=>f.path.includes('/')?f.path.split('/')[0]:'';
+function dirs(){
+ let arr=new Map();
+ for(let f of allRows){let k=parentDir(f);if(!arr.has(k))arr.set(k,{n:0,size:0});let v=arr.get(k);v.size+=f.bytes;v.n++}
+ const rows=Array.from(arr).sort((a,b)=>b[1].size-a[1].size),t=sum(allRows),a=rows.slice(0,5).reduce((x,y)=>x+y[1].size,0);
+ const info=para(rows.length?'按一级目录汇总。前 '+Math.min(5,rows.length)+' 项共 '+fmt(a)+'，占 '+(t?100*a/t:0).toFixed(1)+'%。点击一项查看明细。':'当前没有可统计的文件。');
+ const scroll=elem('section','ranks');
+ for(let [k,v] of rows.slice(0,100)){
+  const btn=elem('button','rank'),line=elem('div','between'),meter=elem('div','gauge');
+  line.append(elem('b','',k||'根目录散放的文件'),elem('span','size',fmt(v.size)));
+  meter.style.width=(rows[0][1].size?100*v.size/rows[0][1].size:0)+'%';btn.append(line,meter);
+  btn.onclick=()=>{folderFilter=k;$('filterDir').hidden=false;$('filterDir').textContent=(k||'根目录散放的文件')+'  ×';$('search').value='';$('modal').close();filter('all');$('tabs').scrollIntoView({block:'nearest'})};scroll.append(btn)
+ }
+ if(rows.length>100)scroll.append(para('这里展示占用最大的 100 个目录。其他目录可在明细中按路径查找。'));
+ modal('哪个目录最占空间？',[info,scroll,para('目录大小含保留项。请逐个核实能否重建。')])
+}
+function resetDir(){folderFilter=null;$('filterDir').hidden=true}
+$('rank').onclick=dirs;$('filterDir').onclick=()=>{resetDir();filter('all')};
+
+demo()
+</script></html>
